@@ -7,11 +7,14 @@ public:
 	Game();
 
 	void OnUpdate(LiteEngine::Timestep ts) override;
+	void OnEvent(LiteEngine::Event& e) override;
 
 private:
 	LiteEngine::OrthographicCamera m_Camera;
 	glm::vec2 m_Position;
 	glm::vec2 m_Size;
-	glm::vec4 m_Color;
+	glm::vec4 m_Color1,m_Color2;
 	float m_Speed;
+	float mul;
+	int status;
 };
