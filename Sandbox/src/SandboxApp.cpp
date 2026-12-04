@@ -7,7 +7,7 @@
 #include "LiteEngine/Events/Event.h"
 #include "LiteEngine/Core/Log.h"
 #include "spdlog/fmt/ostr.h"
-#include "game.h"
+#include "GameLayer.h"
 //#include "BreakoutLayer.h"
 // Force discrete GPU
 extern "C" {
@@ -217,7 +217,7 @@ class Sandbox : public LiteEngine::Application {
 public:
 	Sandbox()
 	{
-		PushLayer(new Game());
+		PushLayer(new GameLayer());
 	}
 
 	~Sandbox() {}
