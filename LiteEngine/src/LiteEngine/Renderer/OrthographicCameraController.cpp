@@ -4,10 +4,12 @@
 #include "LiteEngine/Core/Input.h"
 #include "LiteEngine/Core/KeyCodes.h"
 
+#include <algorithm>
+
 namespace LiteEngine {
 
 	OrthographicCameraController::OrthographicCameraController(float aspectRatio, bool rotation)
-		: m_AspectRatio(aspectRatio), m_Camera(-m_AspectRatio * m_ZoomLevel, m_AspectRatio * m_ZoomLevel, -m_ZoomLevel, m_ZoomLevel), m_Rotation(rotation)
+		: m_AspectRatio(aspectRatio), m_Camera(-m_AspectRatio * m_ZoomLevel, m_AspectRatio* m_ZoomLevel, -m_ZoomLevel, m_ZoomLevel), m_Rotation(rotation)
 	{
 	}
 
@@ -44,18 +46,49 @@ namespace LiteEngine {
 		dispatcher.Dispatch<WindowResizeEvent>(LE_BIND_EVENT_FN(OrthographicCameraController::OnWindowResized));
 	}
 
+	void OrthographicCameraController::SetZoomLevel(float level)
+	{
+		m_ZoomLevel = std::max(level, 0.25f);
+		CalculateProjection();
+	}
+
+	void OrthographicCameraController::SetPosition(const glm::vec3& position)
+	{
+		m_CameraPosition = position;
+		m_Camera.SetPosition(m_CameraPosition);
+	}
+
+	void OrthographicCameraController::SetRotation(float rotation)
+	{
+		m_CameraRotation = rotation;
+		m_Camera.SetRotation(m_CameraRotation);
+	}
+
+	void OrthographicCameraController::Reset()
+	{
+		SetPosition({ 0.0f, 0.0f, 0.0f });
+		SetRotation(0.0f);
+		SetZoomLevel(1.0f);
+	}
+
+	void OrthographicCameraController::CalculateProjection()
+	{
+		m_Camera.SetProjection(-m_AspectRatio * m_ZoomLevel, m_AspectRatio * m_ZoomLevel, -m_ZoomLevel, m_ZoomLevel);
+	}
+
 	bool OrthographicCameraController::OnMouseScrolled(MouseScrolledEvent& e)
 	{
-		m_ZoomLevel -= e.GetYOffset() * 0.25f;
-		m_ZoomLevel = std::max(m_ZoomLevel, 0.25f);
-		m_Camera.SetProjection(-m_AspectRatio * m_ZoomLevel, m_AspectRatio * m_ZoomLevel, -m_ZoomLevel, m_ZoomLevel);
+		SetZoomLevel(m_ZoomLevel - e.GetYOffset() * 0.25f);
 		return false;
 	}
 
 	bool OrthographicCameraController::OnWindowResized(WindowResizeEvent& e)
 	{
+		if (e.GetWidth() == 0 || e.GetHeight() == 0)
+			return false;
+
 		m_AspectRatio = (float)e.GetWidth() / (float)e.GetHeight();
-		m_Camera.SetProjection(-m_AspectRatio * m_ZoomLevel, m_AspectRatio * m_ZoomLevel, -m_ZoomLevel, m_ZoomLevel);
+		CalculateProjection();
 		return false;
 	}
 
