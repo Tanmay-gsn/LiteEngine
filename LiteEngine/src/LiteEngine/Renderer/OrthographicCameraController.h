@@ -19,9 +19,18 @@ namespace LiteEngine {
 		const OrthographicCamera& GetCamera() const { return m_Camera; }
 
 		float GetZoomLevel() const { return m_ZoomLevel; }
-		void SetZoomLevel(float level) { m_ZoomLevel = level; }
+		void SetZoomLevel(float level);
+
+		const glm::vec3& GetPosition() const { return m_CameraPosition; }
+		void SetPosition(const glm::vec3& position);
+
+		float GetRotation() const { return m_CameraRotation; }
+		void SetRotation(float rotation);
+
+		void Reset();
 
 	private:
+		void CalculateProjection();
 		bool OnMouseScrolled(MouseScrolledEvent& e);
 		bool OnWindowResized(WindowResizeEvent& e);
 
@@ -34,7 +43,7 @@ namespace LiteEngine {
 
 		glm::vec3 m_CameraPosition = { 0.0f, 0.0f, 0.0f };
 		float m_CameraRotation = 0.0f;
-		float m_CameraTranslationSpeed = 5.0f, m_CameraRotationSpeed = 180.0f;
+		float m_CameraTranslationSpeed = 1.0f, m_CameraRotationSpeed = 180.0f;
 	};
 
 }
